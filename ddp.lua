@@ -1,5 +1,5 @@
 -- https://github.com/FalconChristmas/fpp/blob/54735847589700ab8404c1a4045f41154b00c5bc/src/channeloutput/DDP.cpp
-ddp_protocol = Proto("DDP_LIGHTS", "DDP MultiSync Protocol")
+local ddp_protocol = Proto("DDP_LIGHTS", "DDP MultiSync Protocol")
 
 local field_protocol_version = ProtoField.uint8("ddp.protocol_version", "Protocol Version", base.HEX, nil, 0x03 << 6)
 local field_timecode_added = ProtoField.bool("ddp.timecode_added", "Timecode Added", 8, nil, 0x01 << 4)
@@ -48,7 +48,7 @@ ddp_protocol.experts = {  }
 
 
 function ddp_protocol.dissector(buffer, pinfo, tree)
-  length = buffer:len()
+  local length = buffer:len()
   if length == 0 then return end
 
   pinfo.cols.protocol = ddp_protocol.name

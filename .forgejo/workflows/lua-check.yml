@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    paths:
+      - '**.lua'
+      - '.forgejo/workflows/lua-check.yml'
+      - '.luacheckrc'
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Luacheck linter
+        uses: https://github.com/lunarmodules/luacheck@v1

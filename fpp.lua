@@ -1,5 +1,5 @@
 -- https://github.com/FalconChristmas/fpp/blob/master/docs/ControlProtocol.txt
-fpp_protocol = Proto("FPP_MULTISYNC", "FPP MultiSync Protocol")
+local fpp_protocol = Proto("FPP_MULTISYNC", "FPP MultiSync Protocol")
 
 local message_types = {
   [0] = "Legacy Command",
@@ -36,21 +36,24 @@ local header = ProtoField.string("fpp_multisync.header", "Header")
 local message_type = ProtoField.uint8("fpp_multisync.message_type", "Message Type", base.DEC, message_types)
 local extra_data_len = ProtoField.int16("fpp_multisync.extra_data_len", "Extra Data Length", base.DEC)
 local command = ProtoField.string("fpp_multisync.command", "Command to Run")
-local ef_data_len = ProtoExpert.new("fpp_multisync.extra_data_len.expert", "Extra Data Length is invalid", expert.group.MALFORMED, expert.severity.ERROR)
+local ef_data_len = ProtoExpert.new("fpp_multisync.extra_data_len.expert",
+  "Extra Data Length is invalid", expert.group.MALFORMED, expert.severity.ERROR)
 local ping_pkt_ver = ProtoField.uint8("fpp_multisync.ping.pkt_ver", "Ping Packet Version", base.HEX)
 local ping_type = ProtoField.uint8("fpp_multisync.ping.subtype", "Ping Subtype")
 local ping_hardware_type = ProtoField.uint8("fpp_multisync.ping.hardware_type", "App/Hardware Type", base.HEX)
 local major_version = ProtoField.uint16("fpp_multisync.ping.major_version", "Major Version", base.DEC)
 local minor_version = ProtoField.uint16("fpp_multisync.ping.minor_version", "Minor Version")
 local version_str = ProtoField.string("fpp_multisync.ping.version", "Version")
-local operating_mode_field = ProtoField.uint8("fpp_multisync.ping.operating_mode", "Operating Mode", base.HEX, operating_modes)
+local operating_mode_field = ProtoField.uint8("fpp_multisync.ping.operating_mode",
+  "Operating Mode", base.HEX, operating_modes)
 local ip_address_field = ProtoField.ipv4("fpp_multisync.ping.ip_address", "IP Address")
 local hostname_field = ProtoField.stringz("fpp_multisync.ping.hostname", "Hostname")
 local version_field = ProtoField.stringz("fpp_multisync.ping.version", "Version")
 local hardware_type_field = ProtoField.stringz("fpp_multisync.ping.hardware_type_string", "Hardware Type String")
 local channel_ranges_field = ProtoField.stringz( "fpp_multisync.ping.channel_ranges", "Channel Ranges")
 
-local f_sync_action = ProtoField.uint8("fpp_multisync.multisync.action", "MultiSync Action", base.DEC, multisync_actions)
+local f_sync_action
+  = ProtoField.uint8("fpp_multisync.multisync.action", "MultiSync Action", base.DEC, multisync_actions)
 local f_sync_type = ProtoField.uint8("fpp_multisync.multisync.type", "Sync Type", base.HEX, multisync_types)
 local f_sync_filename = ProtoField.stringz("fpp_multisync.multisync.file", "File Name")
 local f_frame_number = ProtoField.uint32("fpp_multisync.multisync.frame_number", "Frame Number")
@@ -134,7 +137,7 @@ local deviceCodes = {
 }
 
 function fpp_protocol.dissector(buffer, pinfo, tree)
-  length = buffer:len()
+  local length = buffer:len()
   if length == 0 then return end
 
   pinfo.cols.protocol = fpp_protocol.name
@@ -173,7 +176,8 @@ function fpp_protocol.dissector(buffer, pinfo, tree)
       subtree:add_proto_expert_info(ef_data_len)
     end
     if (length - 7) < extra_data_len_value then
-      subtree:add_proto_expert_info(ef_data_len, "Packet is too short. Expected: " .. extra_data_len_value .. " Actual: " .. (length - 7))
+      subtree:add_proto_expert_info(ef_data_len,
+        "Packet is too short. Expected: " .. extra_data_len_value .. " Actual: " .. (length - 7))
     end
     subtree:add_le(ping_pkt_ver, buffer(7, 1))
     local ping_subtype = buffer(8, 1):le_uint()
@@ -183,7 +187,7 @@ function fpp_protocol.dissector(buffer, pinfo, tree)
     elseif ping_subtype == 1 then
       ping_subtype_tree:append_text(" (Discover)")
     end
-    
+
     local hardware_type_f = subtree:add_le(ping_hardware_type, buffer(9, 1))
     local hardware_type_s = deviceCodes[buffer(9, 1):le_uint()]
     if hardware_type_s ~= nil then
@@ -194,7 +198,8 @@ function fpp_protocol.dissector(buffer, pinfo, tree)
 
     local maj_version_b = buffer(10, 2)
     local min_version_b = buffer(12, 2)
-    local version_tree = subtree:add(version_str, buffer(10, 4), "Version: v" .. maj_version_b:uint() .. "." .. min_version_b:uint())
+    local version_tree = subtree:add(version_str, buffer(10, 4),
+      "Version: v" .. maj_version_b:uint() .. "." .. min_version_b:uint())
     version_tree:add(major_version, maj_version_b)
     version_tree:add(minor_version, min_version_b)
 

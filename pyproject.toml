@@ -8,3 +8,8 @@ dependencies = [
     "twisted>=25.5.0",
     "wakepy>=0.10.2.post1",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.12",
+]
